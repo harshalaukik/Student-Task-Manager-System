@@ -719,3 +719,80 @@ Day 9 helped me understand how to persist application data using LocalStorage an
 Day 10 helped me understand how to integrate individual React components into a complete application using state management, props, callback functions, and navigation logic.
 
 Together, these tasks helped me move from building individual React components to developing a complete and interactive frontend application.
+
+# Day 11 & Day 12 – Backend Setup and Express Routing
+
+## Day 11: Node.js Project Setup and Basic Server
+
+### Overview
+Started the backend development phase by setting up a separate Node.js environment for the Student Task Manager project. Created a basic server using Express.js and tested its functionality.
+
+### What I Implemented
+- Created a separate backend folder to maintain frontend and backend independently.
+- Initialized the Node.js project using npm.
+- Installed Express.js as a backend framework.
+- Created a basic server using Express.
+- Configured the server to run on port 5000.
+- Created a basic GET route to check server functionality.
+- Tested the server using a browser and Postman.
+
+### Approach
+Started by understanding how Node.js allows JavaScript to run outside the browser. Initialized the backend project and installed Express to simplify server creation and request handling.
+
+Created a basic Express application and configured it to listen for incoming requests on port 5000. Tested the server to ensure it was running correctly.
+
+### Concepts Learned
+- Node.js runtime environment
+- npm and project initialization
+- package.json and dependencies
+- CommonJS module system
+- Express.js framework
+- Basic server creation
+- HTTP request and response cycle
+- Introduction to Postman
+
+---
+
+## Day 12: Express Routing (Basic APIs)
+
+### Overview
+Focused on Express routing and creating basic API endpoints. Implemented GET routes to return a welcome message and a list of dummy tasks in JSON format.
+
+### What I Implemented
+- Created a GET `/` endpoint to return a welcome message.
+- Created a GET `/tasks` endpoint to return a dummy task list.
+- Stored sample tasks using an array of objects.
+- Used JSON responses to send structured data from the server.
+- Added Express JSON middleware to handle incoming JSON request bodies.
+- Tested API endpoints using Postman.
+
+### Approach
+Used Express routing to handle different HTTP requests based on their methods and URLs.
+
+Created a dummy task array containing task IDs, titles, descriptions, and completion status. Used the GET `/tasks` endpoint to retrieve and return the task list.
+
+Used appropriate HTTP status codes and structured JSON responses to make API communication consistent.
+
+Also explored middleware and understood how Express processes incoming requests.
+
+### Concepts Learned
+- Express routing
+- HTTP methods (GET and POST)
+- API endpoints
+- Request and response objects
+- JSON responses
+- Express middleware
+- express.json()
+- HTTP status codes
+- Postman API testing
+- Working with arrays and objects in backend development
+
+---
+
+## Key Takeaways
+
+Through these two days, I started understanding how backend development works and how a server communicates with clients through HTTP requests and responses.
+
+I also learned how to create basic APIs using Express and test them independently using Postman before connecting them to the React frontend.
+
+**Next Step:** Implement CRUD operations for task management and understand how to create, retrieve, update, and delete tasks through backend APIs.
