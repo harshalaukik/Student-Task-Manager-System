@@ -4,19 +4,39 @@ const app = express();
 
 const PORT = 5000;
 
-app.get("/api",(req,res)=>{
+const tasks = [
+    {
+        id: 1,
+        title: "Learn Node.js",
+        description: "Understand Node.js fundamentals",
+        completed: false
+    },
+    {
+        id: 2,
+        title: "Learn Express",
+        description: "Understand Express routing",
+        completed: false
+    },
+    {
+        id: 3,
+        title: "Build Task Manager",
+        description: "Create task management APIs",
+        completed: true
+    }
+];
+
+app.get("/",(req,res)=>{
     res.status(200).json({
         success: true,
         message: "Welcome to student task manager API",
     });
 });
 
-app.get("/api/info",(req,res)=>{
+app.get("/tasks", (req,res)=>{
 res.status(200).json({
- "success": true,
-  "project": "Student Task Manager",
-  "developer": "Your Name",
-  "version": "1.0.0"
+    success:true,
+    message: "Task Fetched Successfully",
+    data:tasks,
 });
 });
 

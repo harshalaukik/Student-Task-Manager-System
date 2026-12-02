@@ -3,7 +3,7 @@ function Registration({ onSwitch }){
         <div className="main-container">
          <section className="registration-section" id="registration-section">
         <form className="form" id="registration-form" noValidate>
-          <h1>Registration Page</h1>
+          <h1>Create Your Account</h1>
           <label htmlFor="name">Full Name:</label>
           <input
             type="text"

@@ -11,10 +11,10 @@ function Login({ onSwitch, onLogin }) {
     onLogin();
   }}
 >
-          <h1>Login Page</h1>
+          <h1> Welcome Back</h1>
 
           <label htmlFor="login-email">Email:</label>
-          <input
+           <input
             type="email"
             className="email"
             name="email"

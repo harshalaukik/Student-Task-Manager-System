@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Task from "./Task";
 import Stats from "./Stats";
-
+import { LayoutDashboard, ListTodo, LogOut } from "lucide-react";
 
 function Dashboard({ onLogout }) {
   const [dashboardPage, setDashboardPage] = useState("stats");
@@ -19,13 +19,13 @@ const statSwitch = ()=>{
           <li>
             <a href="#" id="dashboard-link" onClick={(e)=>{
               e.preventDefault(); statSwitch();}} >
-              DASHBOARD
+             <LayoutDashboard size={14}/> DASHBOARD
             </a>
           </li>
           <li>
             <a href="#" id="task-link" onClick={(e)=>{
               e.preventDefault(); taskSwitch();}}>
-              TASK
+              <ListTodo size={14}/> TASK
             </a>
           </li>
         </ul>
@@ -33,7 +33,7 @@ const statSwitch = ()=>{
         <ul>
           <li>
             <button type="button" className="logout-btn" onClick={onLogout}>
-              Logout
+                <LogOut size={14} /> Logout
             </button>
           </li>
         </ul>
