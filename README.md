@@ -796,3 +796,458 @@ Through these two days, I started understanding how backend development works an
 I also learned how to create basic APIs using Express and test them independently using Postman before connecting them to the React frontend.
 
 **Next Step:** Implement CRUD operations for task management and understand how to create, retrieve, update, and delete tasks through backend APIs.
+
+# Backend Development – Days 13 to 15
+
+## Project: Student Task Manager System
+
+During Days 13–15, I started developing the backend structure of the Student Task Manager System using Node.js, Express.js, MongoDB, and Mongoose.
+
+The main focus was to organize the backend properly, connect it to a database, and define how task data should be stored.
+
+---
+
+# Day 13 – Project Structure and Middleware
+
+## 1. Overview
+
+The main objective of Day 13 was to improve the organization of the backend code by separating routes and controllers.
+
+Instead of writing all the API logic inside a single `server.js` file, I divided the application into different folders based on their responsibilities.
+
+## 2. Concepts Learned
+
+### Express.js
+
+Express.js is a web framework for Node.js that makes it easier to create servers, APIs, handle HTTP requests, and send responses.
+
+It provides methods such as GET, POST, PUT, and DELETE for defining API endpoints.
+
+### Middleware
+
+Middleware is a function that executes during the request-response cycle.
+
+It can:
+- Execute code when a request arrives.
+- Read or modify request and response objects.
+- Perform authentication or validation.
+- Pass control to the next middleware using `next()`.
+
+Middleware helps us process requests before they reach the route handler.
+
+### Express.json()
+
+`express.json()` is built-in Express middleware used to parse incoming JSON request bodies.
+
+When a client sends JSON data to the backend, this middleware converts it into a JavaScript object that can be accessed through `req.body`.
+
+For example, when a user sends task information, the backend can access the submitted title and description using `req.body.title` and `req.body.description`.
+
+### MVC Pattern
+
+MVC stands for Model-View-Controller. It is an architectural pattern used to organize application code into separate responsibilities.
+
+- **Model:** Handles data structure and database-related operations.
+- **View:** Represents the user interface.
+- **Controller:** Handles application logic and processes requests.
+
+In this project:
+- React frontend represents the View.
+- Express controllers handle backend logic.
+- Mongoose models define and interact with database data.
+
+Routes are responsible for defining API endpoints and connecting them to the appropriate controllers.
+
+## 3. Implementation Approach
+
+I started by creating separate folders for routes and controllers.
+
+Project structure:
+
+```text
+backend/
+│
+├── config/
+│   └── db.js
+│
+├── controllers/
+│   └── taskController.js
+│
+├── routes/
+│   └── taskRoutes.js
+│
+├── server.js
+├── package.json
+└── package-lock.json
+```
+
+### Routes
+
+The routes folder contains files responsible for defining API endpoints.
+
+I used `express.Router()` to create a separate router for task-related APIs.
+
+Instead of defining every endpoint directly inside `server.js`, I defined task routes in `taskRoutes.js`.
+
+### Controllers
+
+The controllers folder contains the logic that executes when an API endpoint receives a request.
+
+For example, the `getTasks` controller handles the logic for returning the task list.
+
+This keeps route definitions separate from application logic.
+
+### Server Configuration
+
+In `server.js`, I:
+- Created the Express application.
+- Registered `express.json()` middleware.
+- Imported the task routes.
+- Connected the task router using `app.use()`.
+- Defined the root API endpoint.
+- Started the server.
+
+The task router was mounted at `/tasks`, allowing task-related endpoints to be managed separately.
+
+## 4. Why Separate Routes and Controllers?
+
+Separating routes and controllers follows the principle of separation of concerns.
+
+Each file has a specific responsibility.
+
+- Routes define where requests should go.
+- Controllers define what should happen when requests arrive.
+- The server file handles application setup and configuration.
+
+This makes the project easier to understand, maintain, debug, and expand.
+
+## 5. Key Takeaways
+
+- Understood the basic MVC pattern.
+- Learned what middleware is and why it is used.
+- Understood how `express.json()` parses incoming JSON data.
+- Learned to use `express.Router()` for modular routing.
+- Separated route definitions from controller logic.
+- Improved backend project organization.
+
+---
+
+# Day 14 – MongoDB Setup and Connection
+
+## 1. Overview
+
+The objective of Day 14 was to connect the Express backend to a real database.
+
+Previously, task data was stored in a JavaScript array. This was temporary storage, meaning the data could be lost when the server restarted.
+
+To solve this, I introduced MongoDB as the database for storing application data.
+
+## 2. Concepts Learned
+
+### MongoDB
+
+MongoDB is a NoSQL database that stores information in flexible, JSON-like documents.
+
+Unlike relational databases that organize data into tables and rows, MongoDB organizes data into collections and documents.
+
+Important MongoDB terms:
+
+- **Database:** Contains collections.
+- **Collection:** Contains related documents.
+- **Document:** An individual record stored in a collection.
+
+For example, the Student Task Manager can have a `tasks` collection containing individual task documents.
+
+### Mongoose
+
+Mongoose is an Object Data Modeling (ODM) library for Node.js that helps applications interact with MongoDB.
+
+It provides:
+- Database connection functionality.
+- Schema definitions.
+- Models for database operations.
+- Validation and data handling.
+
+MongoDB is responsible for storing the data, while Mongoose provides a structured way to work with that data from Node.js.
+
+### Database Connection Handling
+
+A database connection allows the backend application to communicate with MongoDB.
+
+Connection handling is important because the application needs to know whether the database connection succeeded or failed.
+
+I used asynchronous JavaScript with `async`, `await`, and `try...catch` to handle the connection process.
+
+### Environment Variables
+
+Environment variables store configuration values outside the main source code.
+
+I used the `dotenv` package to load variables from a `.env` file.
+
+For example:
+- `MONGO_URI` stores the MongoDB connection string.
+- `PORT` stores the server port.
+
+Sensitive configuration information should not be committed to GitHub.
+
+## 3. Implementation Approach
+
+### Step 1: Set Up MongoDB
+
+I used MongoDB Atlas to create a cloud-hosted database.
+
+The setup involved:
+- Creating a MongoDB Atlas account.
+- Creating a database deployment.
+- Creating a database user.
+- Configuring network access.
+- Getting the MongoDB connection string.
+
+### Step 2: Install Dependencies
+
+I installed the required packages in the backend project:
+
+- `mongoose` – To connect and interact with MongoDB.
+- `dotenv` – To manage environment variables.
+
+### Step 3: Create a Database Connection File
+
+I created a `config` folder and added `db.js`.
+
+The purpose of this file is to keep database connection logic separate from the main server configuration.
+
+Inside this file, I:
+- Imported Mongoose.
+- Created an asynchronous connection function.
+- Used `mongoose.connect()` with the MongoDB connection string.
+- Used `try...catch` to handle connection success and failure.
+- Logged the connection result.
+- Used `process.exit(1)` to stop the application if the initial connection failed.
+
+### Step 4: Configure Environment Variables
+
+I created a `.env` file inside the backend folder and stored the MongoDB connection string and server port.
+
+I also added `.env` to `.gitignore` to prevent sensitive credentials from being uploaded to GitHub.
+
+### Step 5: Connect the Database Before Starting the Server
+
+I imported the database connection function into `server.js`.
+
+I created an asynchronous `startServer()` function that first connects to MongoDB and then starts the Express server using `app.listen()`.
+
+This ensures that the initial database connection succeeds before the application starts accepting API requests.
+
+## 4. Request and Startup Flow
+
+The backend startup process follows this order:
+
+1. The application starts.
+2. Environment variables are loaded using `dotenv.config()`.
+3. The Express application is initialized.
+4. Middleware and routes are registered.
+5. The database connection function is called.
+6. Mongoose attempts to connect to MongoDB.
+7. After a successful connection, the Express server starts listening on the configured port.
+
+If the initial database connection fails, the application logs the error and exits.
+
+## 5. Key Takeaways
+
+- Understood the basics of NoSQL databases.
+- Learned the difference between MongoDB and Mongoose.
+- Created a MongoDB Atlas database.
+- Installed and configured Mongoose.
+- Created a separate database connection file.
+- Learned how to use environment variables with dotenv.
+- Understood asynchronous database connection handling.
+- Learned why the database should connect before the server starts.
+
+---
+
+# Day 15 – Create Task Model
+
+## 1. Overview
+
+The objective of Day 15 was to define the structure of task data using a Mongoose schema and model.
+
+Before saving tasks in MongoDB, I needed to decide what information each task should contain and what rules that information should follow.
+
+This process is known as data modeling.
+
+## 2. Concepts Learned
+
+### Data Modeling
+
+Data modeling is the process of planning how application data should be structured, stored, and related.
+
+It involves deciding:
+- What fields are required.
+- What data types each field should use.
+- Which fields are mandatory.
+- What validation rules should apply.
+- What default values should be assigned.
+- How different data entities relate to each other.
+
+For the Student Task Manager, I designed a task structure containing a title, description, status, and creation date.
+
+### Mongoose Schema
+
+A Mongoose schema defines the structure of documents stored in a MongoDB collection.
+
+It specifies:
+- Field names.
+- Data types.
+- Required fields.
+- Validation rules.
+- Default values.
+
+The schema acts as a blueprint for task documents.
+
+### Mongoose Model
+
+A Mongoose model is created using a schema.
+
+It provides methods to interact with the MongoDB collection, including creating, reading, updating, and deleting documents.
+
+For example, the `Task` model will be used later to perform database operations on tasks.
+
+### Document
+
+A document is an individual record stored inside a MongoDB collection.
+
+For example, one task created by a user is stored as a document inside the `tasks` collection.
+
+## 3. Implementation Approach
+
+I created a `models` folder inside the backend project and added a `Task.js` file.
+
+The Task model contains the following fields:
+
+| Field | Data Type | Purpose |
+|---|---|---|
+| title | String | Stores the task title |
+| description | String | Stores task details |
+| status | String | Stores Pending or Completed |
+| createdAt | Date | Stores the task creation date |
+
+### Title
+
+- Data type: String
+- Required: Yes
+
+The title is mandatory because every task should have a name.
+
+### Description
+
+- Data type: String
+- Required: Yes
+
+The description stores additional information about the task.
+
+### Status
+
+- Data type: String
+- Enum values: Pending and Completed
+- Default value: Pending
+
+I used the `enum` property to restrict the status field to only two allowed values.
+
+This prevents unexpected status values and maintains data consistency.
+
+I also used `default: "Pending"` so that a newly created task automatically receives Pending status if the user does not provide one.
+
+### CreatedAt
+
+- Data type: Date
+- Default value: Date.now
+
+This field stores the date and time when a task is created.
+
+Using `Date.now` as the default allows Mongoose to generate the current timestamp when a new document is created.
+
+### Creating and Exporting the Model
+
+After defining the schema, I created the `Task` model using `mongoose.model()`.
+
+The model was exported so that other files, especially controllers, can import it and perform database operations.
+
+## 4. Schema, Model, and Document – Difference
+
+These three concepts are closely related but have different responsibilities.
+
+- **Schema:** Defines how the data should look.
+- **Model:** Provides methods to interact with the database.
+- **Document:** Represents an individual record stored in the database.
+
+In this project:
+
+The Task schema defines the structure, the Task model provides database operations, and each created task becomes a document in the tasks collection.
+
+Mongoose also automatically creates an `_id` field for each document.
+
+## 5. Why Is Proper Schema Design Important?
+
+A properly designed schema helps maintain consistent and organized data.
+
+For example:
+- Required fields prevent incomplete task records.
+- Correct data types ensure fields store the expected kind of information.
+- Enum validation restricts status to allowed values.
+- Default values reduce the need for users to provide every field manually.
+
+This makes future database operations easier and more reliable.
+
+## 6. Key Takeaways
+
+- Understood data modeling and why it is important.
+- Learned the difference between schemas, models, and documents.
+- Created a Mongoose schema for tasks.
+- Defined the correct data types for each field.
+- Used `required` for mandatory fields.
+- Used `enum` to restrict status values.
+- Used `default` to assign default values.
+- Created and exported the Task model.
+
+---
+
+# Overall Learning – Days 13 to 15
+
+During these three days, I moved from a basic Express server to a more organized backend connected to MongoDB.
+
+| Day | Main Focus | What I Implemented |
+|---|---|---|
+| Day 13 | Project Structure | Routes, controllers, middleware |
+| Day 14 | Database Connection | MongoDB Atlas, Mongoose, dotenv |
+| Day 15 | Data Modeling | Task schema and model |
+
+## Backend Architecture So Far
+
+The backend now follows a structured approach:
+
+- `server.js` – Initializes Express, registers middleware and routes, and starts the server.
+- `config/db.js` – Handles the MongoDB connection.
+- `routes/` – Defines API endpoints.
+- `controllers/` – Contains request-handling logic.
+- `models/` – Defines database schemas and models.
+
+## Important Concepts to Remember
+
+1. Express.js helps create backend servers and APIs.
+2. Middleware processes requests during the request-response cycle.
+3. `express.json()` parses incoming JSON request bodies.
+4. Routes define API endpoints and controllers handle their logic.
+5. MongoDB stores data in collections and documents.
+6. Mongoose connects Node.js applications to MongoDB and provides schemas and models.
+7. Environment variables keep configuration separate from application code.
+8. A schema defines data structure and validation rules.
+9. A model provides methods to interact with a MongoDB collection.
+10. Data modeling helps organize data before storing it.
+
+## Next Step
+
+The next stage is to use the Task model in the controllers and begin implementing database operations.
+
+The goal is to move away from the temporary JavaScript task array and start performing actual CRUD operations using MongoDB.
+
+**Days 13–15 helped establish the foundation of the backend: organized code, database connectivity, and a properly defined data structure.**

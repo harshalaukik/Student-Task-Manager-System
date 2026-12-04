@@ -1,29 +1,18 @@
 const express = require("express");
+const taskRouter = require("./routes/taskRoutes");
+const dotenv = require("dotenv");
+const connectDB = require("./config/db");
+
+
+dotenv.config();
 
 const app = express();
 
-const PORT = 5000;
+app.use(express.json());
 
-const tasks = [
-    {
-        id: 1,
-        title: "Learn Node.js",
-        description: "Understand Node.js fundamentals",
-        completed: false
-    },
-    {
-        id: 2,
-        title: "Learn Express",
-        description: "Understand Express routing",
-        completed: false
-    },
-    {
-        id: 3,
-        title: "Build Task Manager",
-        description: "Create task management APIs",
-        completed: true
-    }
-];
+const PORT = process.env.PORT || 5000;
+
+
 
 app.get("/",(req,res)=>{
     res.status(200).json({
@@ -32,13 +21,7 @@ app.get("/",(req,res)=>{
     });
 });
 
-app.get("/tasks", (req,res)=>{
-res.status(200).json({
-    success:true,
-    message: "Task Fetched Successfully",
-    data:tasks,
-});
-});
+app.use("/tasks", taskRouter);
 
 app.listen(PORT,()=>{
     console.log(`Server is running on port ${PORT}`);
