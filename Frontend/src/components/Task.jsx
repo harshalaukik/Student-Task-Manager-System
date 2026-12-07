@@ -4,24 +4,9 @@ import TaskModal from "./TaskModal";
 function Task() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [tasks, setTasks] = useState(() => {
-  const savedTasks = localStorage.getItem("tasks");
+  const [tasks, setTasks] = useState();
 
-  return savedTasks
-    ? JSON.parse(savedTasks)
-    : [
-        {
-          id: 1,
-          title: "Testing Title",
-          description: "Testing task description",
-          completed: false
-        }
-      ];
-});
 
-useEffect(() => {
-  localStorage.setItem("tasks", JSON.stringify(tasks));
-}, [tasks]);
 
   function addTask(newTask) {
     setTasks((prevTasks) => [...prevTasks, newTask]);

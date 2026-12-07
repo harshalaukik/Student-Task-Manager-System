@@ -12,7 +12,11 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
 
+const cors = require("cors");
 
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
 
 app.get("/",(req,res)=>{
     res.status(200).json({
@@ -23,6 +27,17 @@ app.get("/",(req,res)=>{
 
 app.use("/tasks", taskRouter);
 
-app.listen(PORT,()=>{
-    console.log(`Server is running on port ${PORT}`);
-});
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+    }
+};
+
+startServer();

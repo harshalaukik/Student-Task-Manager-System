@@ -1251,3 +1251,98 @@ The next stage is to use the Task model in the controllers and begin implementin
 The goal is to move away from the temporary JavaScript task array and start performing actual CRUD operations using MongoDB.
 
 **Days 13–15 helped establish the foundation of the backend: organized code, database connectivity, and a properly defined data structure.**
+
+# Backend Development – Day 16 & Day 17
+
+## Day 16: Create Task APIs (CRUD – Part 1)
+
+### Overview
+The goal of Day 16 was to implement basic Task APIs using Node.js, Express.js, and MongoDB. I created APIs to add new tasks to the database and retrieve all existing tasks.
+
+### What I Implemented
+- Created a POST `/tasks` API to add new tasks.
+- Created a GET `/tasks` API to fetch all tasks.
+- Used the Task model created with Mongoose to interact with MongoDB.
+- Returned structured JSON responses with success messages and task data.
+- Tested both APIs using Postman.
+
+### Approach
+I used the MVC-inspired project structure to keep the application organized.
+
+- **Routes:** Defined API endpoints and connected them to controller functions.
+- **Controllers:** Handled incoming requests and application logic.
+- **Models:** Used the Mongoose Task model to communicate with MongoDB.
+
+For creating tasks, I extracted the title and description from the request body and used Mongoose's `Task.create()` method to save the task in MongoDB.
+
+For fetching tasks, I used `Task.find()` to retrieve all task documents from the database.
+
+### Concepts Learned
+- REST API fundamentals.
+- Difference between GET and POST methods.
+- Understanding `req.body` and JSON request data.
+- Using Mongoose methods to create and retrieve documents.
+- HTTP status codes such as 200 (OK) and 201 (Created).
+- Testing APIs using Postman.
+- Understanding how controllers interact with database models.
+
+---
+
+## Day 17: Task APIs (CRUD – Part 2)
+
+### Overview
+The goal of Day 17 was to complete the CRUD operations by implementing APIs to update and delete existing tasks.
+
+### What I Implemented
+- Created a PUT `/tasks/:id` API to update an existing task.
+- Created a PATCH `/tasks/:id` API to update selected task fields.
+- Created a DELETE `/tasks/:id` API to remove a task.
+- Used MongoDB document IDs to identify individual tasks.
+- Added error handling for tasks that do not exist.
+- Tested update and delete operations using Postman.
+
+### Approach
+I extended the existing task controller and route structure instead of writing all the logic inside the server file.
+
+For updating tasks, I used Mongoose's `findByIdAndUpdate()` method. It finds a task using its MongoDB ID and updates the provided fields.
+
+I used the `new` option to return the updated document and `runValidators` to apply schema validations during updates.
+
+For deleting tasks, I used `findByIdAndDelete()` to find and remove a task from MongoDB.
+
+I also handled cases where a task could not be found and returned an appropriate response.
+
+### Concepts Learned
+- Difference between PUT and PATCH.
+- Understanding URL parameters using `req.params`.
+- Updating documents using Mongoose.
+- Deleting documents from MongoDB.
+- Handling missing resources with HTTP 404 responses.
+- Understanding HTTP methods such as PUT, PATCH, and DELETE.
+- Improving API error handling.
+- Testing different API operations using Postman.
+
+---
+
+## Overall Learning: CRUD Operations
+
+After completing Day 16 and Day 17, I implemented all four basic CRUD operations:
+
+| Operation | HTTP Method | API Endpoint | Purpose |
+|---|---|---|---|
+| Create | POST | `/tasks` | Create a new task |
+| Read | GET | `/tasks` | Fetch all tasks |
+| Update | PUT | `/tasks/:id` | Update a task |
+| Partial Update | PATCH | `/tasks/:id` | Update selected task fields |
+| Delete | DELETE | `/tasks/:id` | Delete a task |
+
+### Key Takeaways
+- Learned how REST APIs work in a backend application.
+- Understood how React-independent backend APIs communicate with MongoDB.
+- Learned how to organize API logic using routes, controllers, and models.
+- Practiced database operations using Mongoose.
+- Learned how to handle API requests, responses, and errors.
+- Gained practical experience testing APIs with Postman.
+
+### Next Step
+The next step is to connect the React frontend with the backend APIs using the Fetch API so that tasks can be created, displayed, updated, and deleted directly through the application.

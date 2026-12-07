@@ -1,33 +1,110 @@
+const Task = require("../models/Task");
 
-const tasks = [
-    {
-        id: 1,
-        title: "Learn Node.js",
-        description: "Understand Node.js fundamentals",
-        completed: false
-    },
-    {
-        id: 2,
-        title: "Learn Express",
-        description: "Understand Express routing",
-        completed: false
-    },
-    {
-        id: 3,
-        title: "Build Task Manager",
-        description: "Create task management APIs",
-        completed: true
-    }
-];
 
-const getTasks = (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "Tasks fetched successfully",
-        data: tasks
+const createTask = async (req, res) =>{
+try{
+    const {title,description}= req.body;
+
+    const task = await Task.create({
+        title,
+        description
     });
+
+    res.status(201).json({
+        success:true,
+        message: "Task create successfully",
+        data: task
+    })
+} catch(error){
+    res.status(500).json({
+        success: false,
+        message: error.message
+});
+}
+
 };
 
-module.exports ={
-getTasks
+const getTasks= async(req,res)=>{
+    try{
+        const tasks = await Task.find();
+        res.status(200).json({
+            success: true,
+            data: tasks,
+            message: "Data Fetched Successfully"
+        })
+    }catch(error){
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    };
+
+};
+
+const updateTask =  async (req,res)=>{
+    
+    try{
+const {id} =req.params;
+const updatedTask = await Task.findByIdAndUpdate(
+id,
+req.body,
+{
+    new:true,
+    runValidators:true
+}
+
+) ;
+if(!updatedTask){
+    return res.status(404).json({
+        success:false,
+        message: "Task Not Found"
+    })
+};
+
+res.status(200).json({
+    success:true,
+    message:"Task update successfully",
+    data: updatedTask
+});
+    
+}catch(error){
+    res.status(500).json({
+        success:false,
+        message: error.message
+    });
+}
+};
+
+const deleteTask = async (req,res)=>{
+try{
+     const {id} = req.params;
+     const deletedTask = await Task.findByIdAndDelete(id);
+
+     if(!deletedTask){
+        res.status(404).json({
+            success:false,
+            message: "Task Not Found"
+
+        })
+     }
+
+     res.status(200).json({
+        success:true,
+        message: "Task deleted successfully",
+        data: deleteTask
+     })
+
+}catch(error){
+    res.status(500).json({
+       success:false,
+        message: error.message
+    })
+}
+}
+
+module.exports = {
+  createTask,
+  getTasks,
+  updateTask,
+    deleteTask
 };
