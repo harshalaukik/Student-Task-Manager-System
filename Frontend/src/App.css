@@ -440,6 +440,7 @@ input:focus {
 .card-container {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
   padding: 18px 0;
 }

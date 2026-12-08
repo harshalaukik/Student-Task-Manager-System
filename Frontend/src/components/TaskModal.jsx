@@ -5,10 +5,8 @@ event.preventDefault();
 const formData = new FormData(event.target);
 
     const newTask = {
-    id: Date.now(),
     title: formData.get("title"),
     description: formData.get("description"),
-    completed: false
   };
   if(newTask.title && newTask.description){
 onAddTask(newTask);
