@@ -1346,3 +1346,45 @@ After completing Day 16 and Day 17, I implemented all four basic CRUD operations
 
 ### Next Step
 The next step is to connect the React frontend with the backend APIs using the Fetch API so that tasks can be created, displayed, updated, and deleted directly through the application.
+
+# Day 18 – Connect Frontend with Backend (Fetch API)
+
+## Overview
+On Day 18, I worked on integrating the React frontend with the Node.js backend using the Fetch API. The main goal was to replace browser-based LocalStorage data handling with backend API communication.
+
+This step helped me understand how frontend and backend applications communicate and how data can be fetched from a server and displayed dynamically in a React application.
+
+## What I Implemented
+- Connected the React frontend with the backend APIs.
+- Used the Fetch API to send HTTP requests to the backend.
+- Retrieved task data from the backend.
+- Used async/await to handle asynchronous API requests.
+- Displayed the fetched tasks dynamically in the UI.
+- Replaced LocalStorage-based task retrieval with backend data.
+- Handled API responses and errors.
+- Worked with CORS to allow communication between the frontend and backend running on different ports.
+
+## Approach
+1. Started the backend server and verified that the task API was working.
+2. Used the Fetch API in the React application to request task data from the backend.
+3. Used async/await to wait for the API response.
+4. Converted the response into JSON format.
+5. Stored the fetched tasks in React state using useState.
+6. Used React to render the tasks dynamically.
+7. Removed the dependency on LocalStorage for task management.
+8. Tested the integration to ensure that the frontend correctly displayed backend data.
+
+## Concepts Learned
+
+- **Fetch API:** How to make HTTP requests from the frontend to the backend.
+- **Async/Await:** How to handle asynchronous operations in JavaScript.
+- **API Integration:** How frontend and backend communicate through API endpoints.
+- **JSON:** How data is transferred between frontend and backend.
+- **React State:** How fetched data can be stored and displayed using useState.
+- **CORS:** Why cross-origin requests are restricted by browsers and how to configure the backend to allow them.
+- **Error Handling:** How to handle failed API requests and unexpected responses.
+
+## Outcome
+Successfully connected the React frontend with the Node.js backend. Tasks are now fetched from the backend API and displayed dynamically in the application instead of relying on LocalStorage.
+
+This was an important step toward building a full-stack Student Task Manager System.
