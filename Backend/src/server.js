@@ -2,7 +2,7 @@ const express = require("express");
 const taskRouter = require("./routes/taskRoutes");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
-
+const cors = require("cors");
 
 dotenv.config();
 
@@ -12,7 +12,7 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
 
-const cors = require("cors");
+
 
 app.use(cors({
     origin: "http://localhost:5173"

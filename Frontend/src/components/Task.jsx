@@ -1,33 +1,26 @@
-import { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 import TaskModal from "./TaskModal";
 
 function Task() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [tasks, setTasks] = useState([]);
 
-  const [tasks, setTasks] = useState();
+  const fetchTasks = async () => {
+    try {
+      const response = await fetch("http://localhost:5000/tasks");
+      const result = await response.json();
 
+      if (result.success) {
+        setTasks(result.data);
+      }
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
+    }
+  };
 
-
-  function addTask(newTask) {
-    setTasks((prevTasks) => [...prevTasks, newTask]);
-  }
-
-  function handleStatusChange(id, status) {
-    setTasks((prevTasks) =>
-      prevTasks.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              completed: status === "completed",
-            }
-          : task,
-      ),
-    );
-  }
-
-  function deleteTask(taskId) {
-    setTasks((prevItems) => prevItems.filter((item) => item.id !== taskId));
-  }
+  useEffect(() => {
+    fetchTasks();
+  }, []);
 
   return (
     <>
@@ -41,14 +34,17 @@ function Task() {
           <div className="task-container-header">
             <h1>Task List</h1>
 
-            <button className="task-btn" onClick={() => setIsModalOpen(true)}>
+            <button
+              className="task-btn"
+              onClick={() => setIsModalOpen(true)}
+            >
               Add Task
             </button>
           </div>
 
           <div className="task-card">
             {tasks.map((task) => (
-              <div className="card-container" key={task.id}>
+              <div className="card-container" key={task._id}>
                 <div>
                   <h1>{task.title}</h1>
                   <p>{task.description}</p>
@@ -57,18 +53,19 @@ function Task() {
                 <div className="task-options">
                   <select
                     className="status-option"
-                    value={task.completed ? "completed" : "pending"}
+                    value={task.status}
                     onChange={(event) =>
-                      handleStatusChange(task.id, event.target.value)
+                      handleStatusChange(task._id, event.target.value)
                     }
                   >
-                    <option value="pending">Pending</option>
-                    <option value="completed">Completed</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
                   </select>
+
                   <div>
                     <button
                       className="task-delete"
-                      onClick={() => deleteTask(task.id)}
+                      onClick={() => deleteTask(task._id)}
                     >
                       Delete
                     </button>
@@ -81,7 +78,10 @@ function Task() {
       </section>
 
       {isModalOpen && (
-        <TaskModal onClose={() => setIsModalOpen(false)} onAddTask={addTask} />
+        <TaskModal
+          onClose={() => setIsModalOpen(false)}
+         
+        />
       )}
     </>
   );
