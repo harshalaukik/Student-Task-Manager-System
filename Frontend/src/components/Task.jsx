@@ -1,26 +1,57 @@
 import { useState, useEffect } from "react";
 import TaskModal from "./TaskModal";
+import axios from "axios";
 
 function Task() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [tasks, setTasks] = useState([]);
 
   const fetchTasks = async () => {
     try {
-      const response = await fetch("http://localhost:5000/tasks");
-      const result = await response.json();
+      const response = await axios.get("http://localhost:5000/tasks");
 
-      if (result.success) {
-        setTasks(result.data);
+      if (response.data.success) {
+        setTasks(response.data.data);
       }
     } catch (error) {
-      console.error("Error fetching tasks:", error);
-    }
+      console.error("Error fetching task",
+        error.response?.data?.message || error.message
+      );
+    };
   };
 
   useEffect(() => {
     fetchTasks();
   }, []);
+
+  const addTask = async (newTask) => {
+  try {
+    setIsLoading(true);
+
+    const response = await axios.post(
+      "http://localhost:5000/tasks",
+      newTask
+    );
+
+    if (response.data.success) {
+      setTasks((prevTasks) => [
+        ...prevTasks,
+        response.data.data
+      ]);
+
+      setIsModalOpen(false);
+    }
+
+  } catch (error) {
+    console.error(
+      "Error creating task:",
+      error.response?.data?.message || error.message
+    );
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <>
