@@ -49,7 +49,7 @@ const updatedTask = await Task.findByIdAndUpdate(
 id,
 req.body,
 {
-    new:true,
+     returnDocument: "after",
     runValidators:true
 }
 

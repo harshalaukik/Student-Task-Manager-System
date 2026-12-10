@@ -53,6 +53,39 @@ function Task() {
   }
 };
 
+
+const deleteTask = async (id) => {
+try{
+  const response = await axios.delete(`http://localhost:5000/tasks/${id}`);
+
+  if(response.data.success){
+    setTasks((prevTasks)=>
+      prevTasks.filter((task)=>task._id !== id)
+    );
+  };
+
+}catch(error){
+console.error("Failed to Delete",error.response?.data?.message || error.message);
+}
+
+};
+
+
+const handleStatusChange = async(taskId,newStatus)=>{
+try{
+const response = await axios.patch(`http://localhost:5000/tasks/${taskId}`,{
+  status:newStatus
+});
+
+if(response.data.success){
+  setTasks((prevTasks)=>prevTasks.map((task)=>task._id===taskId ? response.data.data : task))
+};
+
+}catch(error){
+console.error("Error updating task:",error.response?.data?.message||error.message);
+}
+};
+
   return (
     <>
       <section className="task-section" id="task-section">
@@ -108,12 +141,13 @@ function Task() {
         </div>
       </section>
 
-      {isModalOpen && (
-        <TaskModal
-          onClose={() => setIsModalOpen(false)}
-         
-        />
-      )}
+   {isModalOpen && (
+  <TaskModal
+    onClose={() => setIsModalOpen(false)}
+    onAddTask={addTask}
+    isLoading={isLoading}
+  />
+)}
     </>
   );
 }
