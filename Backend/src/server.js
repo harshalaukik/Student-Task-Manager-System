@@ -1,5 +1,6 @@
 const express = require("express");
 const taskRouter = require("./routes/taskRoutes");
+
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const cors = require("cors");
@@ -26,6 +27,7 @@ app.get("/",(req,res)=>{
 });
 
 app.use("/tasks", taskRouter);
+
 
 const startServer = async () => {
     try {
