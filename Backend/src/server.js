@@ -4,6 +4,7 @@ const taskRouter = require("./routes/taskRoutes");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const cors = require("cors");
+const authRoutes = require("./routes/authRoutes");
 
 dotenv.config();
 
@@ -27,6 +28,7 @@ app.get("/",(req,res)=>{
 });
 
 app.use("/tasks", taskRouter);
+app.use("/auth", authRoutes);
 
 
 const startServer = async () => {
