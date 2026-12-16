@@ -1388,3 +1388,463 @@ This step helped me understand how frontend and backend applications communicate
 Successfully connected the React frontend with the Node.js backend. Tasks are now fetched from the backend API and displayed dynamically in the application instead of relying on LocalStorage.
 
 This was an important step toward building a full-stack Student Task Manager System.
+
+# Backend Development – Days 19 to 26
+This phase focused on completing frontend-backend integration and implementing authentication and security features in the Student Task Manager application.
+
+The main goal was to connect task operations with the backend, manage user authentication, secure passwords, generate JWT tokens, and protect API routes.
+
+---
+
+# Day 19 – Add Task via Backend Integration
+
+### Concepts Learned
+- POST requests from frontend
+- Axios
+- Form data handling
+- API integration
+- Loading state
+- React state management
+
+### What Was Implemented
+
+Connected the React frontend with the backend to create new tasks through the API.
+
+Instead of storing newly created tasks only in frontend state or localStorage, the application sends the task data to the backend, where it is saved in MongoDB.
+
+### Implementation Approach
+
+1. Created a function in the Task component to handle task creation.
+2. Collected title and description from the TaskModal form using FormData.
+3. Sent the task data to the backend using Axios POST.
+4. Backend received the request and created a new task using the Mongoose model.
+5. MongoDB stored the task.
+6. The backend returned the newly created task.
+7. React updated its state using the returned task data.
+
+### Loading State
+
+Implemented loading state using React's useState.
+
+Loading state helps provide feedback while an API request is processing and prevents users from submitting the same form multiple times.
+
+### Key Takeaways
+
+- How frontend communicates with backend APIs.
+- How POST requests send data to the server.
+- How Axios handles HTTP requests and responses.
+- Why the parent component manages API calls and task state.
+- How to update React state after successful API operations.
+
+---
+
+# Day 20 – Update and Delete Task (Full Integration)
+
+### Concepts Learned
+- State synchronization
+- API-based updates
+- PATCH and DELETE requests
+- Axios
+- React state management
+
+### What Was Implemented
+
+Completed task management functionality by connecting update and delete operations with backend APIs.
+
+### Update Task
+
+Implemented the ability to change task status from Pending to Completed.
+
+**Implementation flow:**
+
+1. User changes the task status.
+2. React sends a PATCH request to the backend.
+3. Backend receives the task ID and updated status.
+4. Mongoose updates the task in MongoDB.
+5. Backend returns the updated task.
+6. React updates the corresponding task in its state.
+
+Used JavaScript map() to replace the updated task without changing other tasks.
+
+### Delete Task
+
+Implemented task deletion through the backend API.
+
+**Implementation flow:**
+
+1. User clicks the delete button.
+2. React sends a DELETE request with the task ID.
+3. Backend deletes the task from MongoDB.
+4. Backend returns a successful response.
+5. React removes the deleted task from its state using filter().
+
+### Key Takeaways
+
+- PATCH is useful for updating selected fields.
+- DELETE removes a resource.
+- map() can update a specific item in an array.
+- filter() can remove an item from an array.
+- React state should reflect successful backend operations.
+- Database and frontend state must remain synchronized.
+
+---
+
+# Day 21 – User Model Design
+
+### Concepts Learned
+- Mongoose schema design
+- Data modeling
+- Data validation
+- Password storage concepts
+
+### What Was Implemented
+
+Created a separate User model to store user information for authentication.
+
+The User schema contains:
+
+- username – String
+- email – String, unique
+- password – String
+- createdAt – Date
+
+### Implementation Approach
+
+1. Created a User schema using mongoose.Schema().
+2. Defined the required fields and their data types.
+3. Added validation rules.
+4. Used unique constraints for username and email.
+5. Created and exported the User model using mongoose.model().
+
+### Important Concepts
+
+**Schema:** Defines the structure and validation rules of documents.
+
+**Model:** Provides methods to interact with a MongoDB collection.
+
+**Document:** Represents an individual record stored in MongoDB.
+
+### Key Takeaways
+
+- How to create a separate model for users.
+- Difference between a schema and a model.
+- How Mongoose validation works.
+- Why unique fields are important for user accounts.
+
+---
+
+# Day 22 – User Registration API
+
+### Concepts Learned
+- POST request handling
+- Input validation
+- Email validation
+- Basic error handling
+- MongoDB operations
+
+### What Was Implemented
+
+Created a user registration API:
+
+**POST /auth/register**
+
+The API accepts username, email, and password from the client and creates a new user in MongoDB.
+
+### Implementation Approach
+
+1. Created authentication routes and an authentication controller.
+2. Received registration data using req.body.
+3. Validated required fields.
+4. Validated the email format using a regular expression.
+5. Checked whether the username already exists.
+6. Checked whether the email is already registered.
+7. Created a user document in MongoDB.
+8. Returned a successful response without exposing the password.
+
+### Error Handling
+
+Handled different situations:
+
+- 400 – Missing or invalid input.
+- 409 – Username or email already registered.
+- 201 – User registered successfully.
+- 500 – Internal server error.
+
+### Key Takeaways
+
+- How to create registration APIs.
+- How to validate user input.
+- How to check existing records using findOne().
+- How to handle duplicate records.
+- Why sensitive information should not be included in API responses.
+
+---
+
+# Day 23 – Password Hashing
+
+### Concepts Learned
+- Hashing vs encryption
+- bcrypt library
+- Password security
+- Asynchronous operations
+
+### What Was Implemented
+
+Implemented password hashing during user registration using bcrypt.
+
+Passwords are never stored as plain text in MongoDB.
+
+### Implementation Approach
+
+Used bcrypt.hash() before creating the user document.
+
+The password is converted into a secure hash, and that hash is stored in the database.
+
+### Important Concepts
+
+**Hashing:** A one-way process that converts input into a hash.
+
+**Encryption:** A reversible process that uses a key to protect and recover information.
+
+**bcrypt:** A password-hashing library designed to securely store passwords.
+
+Example:
+
+- Original password: password123
+- Stored value: bcrypt-generated password hash
+
+The original password cannot be recovered from the hash through normal decryption.
+
+### Key Takeaways
+
+- Why plain-text password storage is unsafe.
+- Difference between hashing and encryption.
+- How bcrypt.hash() works.
+- Why passwords should be hashed before database insertion.
+- Why the original password must never be returned in API responses.
+
+---
+
+# Day 24 – User Login API
+
+### Concepts Learned
+- Authentication flow
+- Password comparison
+- bcrypt.compare()
+- API error handling
+
+### What Was Implemented
+
+Created a login API:
+
+**POST /auth/login**
+
+The API verifies user credentials using the registered email and password.
+
+### Implementation Approach
+
+1. Received email and password from the client.
+2. Validated the required fields.
+3. Normalized the email.
+4. Searched for the user using User.findOne().
+5. Checked whether the user exists.
+6. Compared the entered password with the stored password hash using bcrypt.compare().
+7. Returned a successful login response if the credentials matched.
+
+### Important Concepts
+
+**bcrypt.compare():** Compares a plain-text password entered during login with the stored bcrypt hash.
+
+It returns true if the password matches and false otherwise.
+
+The password is not decrypted or compared directly with the hash.
+
+### Key Takeaways
+
+- How login authentication works.
+- How to find users in MongoDB.
+- How bcrypt.compare() verifies passwords.
+- Why the same generic error message should be used for an unknown email and incorrect password.
+- Difference between registration and login.
+
+---
+
+# Day 25 – JWT Token Generation
+
+### Concepts Learned
+- JSON Web Tokens
+- JWT structure
+- Header, Payload, Signature
+- Token expiration
+- Environment variables
+
+### What Was Implemented
+
+Implemented JWT generation after successful login.
+
+Installed the jsonwebtoken package and configured a secret key and token expiration time using environment variables.
+
+### JWT Structure
+
+A JWT contains three parts:
+
+**1. Header**
+
+Contains the token type and signing algorithm.
+
+**2. Payload**
+
+Contains information about the user, such as the MongoDB user ID.
+
+**3. Signature**
+
+Used to verify the authenticity and integrity of the token.
+
+### Implementation Approach
+
+After successful password verification:
+
+1. Generated a JWT using jwt.sign().
+2. Included the user's MongoDB ID in the payload.
+3. Used JWT_SECRET from the .env file.
+4. Configured an expiration time.
+5. Returned the token in the login response.
+
+### Important Concepts
+
+- jwt.sign() generates a signed token.
+- JWT_SECRET is used to sign the token.
+- expiresIn defines how long the token remains valid.
+- The JWT payload is encoded, not encrypted.
+- Sensitive information such as passwords should never be stored in the payload.
+
+### Key Takeaways
+
+- How JWT authentication works.
+- What the three JWT parts represent.
+- How to generate a token after successful login.
+- Why secret keys should be stored securely.
+- Why token expiration is important.
+
+---
+
+# Day 26 – Authentication Middleware
+
+### Concepts Learned
+- Express middleware
+- Middleware chaining
+- JWT verification
+- Authorization header
+- Protected routes
+
+### What Was Implemented
+
+Created authentication middleware to protect task API routes using JWT.
+
+The middleware verifies the token before allowing a request to reach the task controller.
+
+### Implementation Approach
+
+1. Created an authMiddleware.js file inside the middleware folder.
+2. Extracted the JWT from the Authorization header.
+3. Checked whether the token was provided in Bearer format.
+4. Verified the token using jwt.verify().
+5. Extracted decoded user information.
+6. Attached the decoded information to req.user.
+7. Called next() to continue the request if verification succeeded.
+8. Returned an unauthorized response if the token was missing, invalid, or expired.
+
+### Middleware Chaining
+
+Express middleware receives three main arguments:
+
+- req – Request object.
+- res – Response object.
+- next – Passes control to the next middleware or route handler.
+
+The next() function allows the request to continue.
+
+### Protected Routes
+
+Applied authentication middleware to task routes using router.use().
+
+All task operations now require a valid JWT:
+
+- GET /tasks
+- POST /tasks
+- PUT /tasks/:id
+- PATCH /tasks/:id
+- DELETE /tasks/:id
+
+Registration and login routes remain public because users need to register and log in before receiving a token.
+
+### Key Takeaways
+
+- How Express middleware works.
+- How middleware chaining works.
+- How to extract a Bearer token.
+- How jwt.verify() checks token validity.
+- How to attach decoded user information to req.user.
+- How to protect API routes.
+- Why unauthorized requests must be blocked.
+
+---
+
+# Important Security Concepts
+
+### 1. How JWT Works
+
+JWT is generated after successful login. The frontend receives the token and sends it with future protected API requests.
+
+The backend verifies the token using the secret key before allowing access.
+
+### 2. Why Password Hashing Is Required
+
+Passwords should never be stored in plain text.
+
+bcrypt converts passwords into hashes before database storage. During login, bcrypt.compare() verifies the entered password against the stored hash.
+
+### 3. Authentication vs Authorization
+
+**Authentication:** Verifies who the user is.
+
+**Authorization:** Determines what the authenticated user is allowed to access.
+
+For example, authentication verifies that a user is logged in, while authorization ensures that the user can access only their own tasks.
+
+### 4. User Data Protection
+
+Protecting routes with JWT is not enough by itself.
+
+The backend must also check task ownership before allowing a user to read, update, or delete a task.
+
+A valid token should never give one user access to another user's private data.
+
+---
+
+# Overall Learning Outcomes (Days 19–26)
+
+During these days, I learned how to:
+
+- Integrate React with backend APIs.
+- Perform Create, Read, Update, and Delete operations.
+- Manage frontend state after API responses.
+- Create a separate User model.
+- Build registration and login APIs.
+- Validate user input.
+- Hash passwords using bcrypt.
+- Verify passwords during login.
+- Generate JWT tokens.
+- Understand JWT structure and expiration.
+- Create authentication middleware.
+- Protect backend routes using JWT.
+- Understand the difference between authentication and authorization.
+- Recognize why user-specific data access must be enforced.
+
+## Conclusion
+
+This phase helped me move from basic CRUD operations to authentication and backend security.
+
+The application can now register users, securely store their passwords, authenticate users through login, generate JWT tokens, and protect task API routes using authentication middleware.
+
+The next step is to connect authenticated users with their tasks and ensure that each user can access and manage only their own data.
