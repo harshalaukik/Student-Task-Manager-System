@@ -7,7 +7,8 @@ try{
 
     const task = await Task.create({
         title,
-        description
+        description,
+        userId : req.user.id
     });
 
     res.status(201).json({
@@ -26,7 +27,9 @@ try{
 
 const getTasks= async(req,res)=>{
     try{
-        const tasks = await Task.find();
+        const tasks = await Task.find({
+            userId: req.user.id
+        });
         res.status(200).json({
             success: true,
             data: tasks,
@@ -45,8 +48,11 @@ const updateTask =  async (req,res)=>{
     
     try{
 const {id} =req.params;
-const updatedTask = await Task.findByIdAndUpdate(
+const updatedTask = await Task.findOneAndUpdate({
 id,
+userId: req.user.id
+},
+
 req.body,
 {
      returnDocument: "after",
@@ -78,7 +84,12 @@ res.status(200).json({
 const deleteTask = async (req,res)=>{
 try{
      const {id} = req.params;
-     const deletedTask = await Task.findByIdAndDelete(id);
+     const deletedTask = await Task.findOneAndDelete({
+        id,
+        userId: req.user.id
+
+
+     } );
 
      if(!deletedTask){
         res.status(404).json({

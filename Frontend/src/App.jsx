@@ -5,31 +5,57 @@ import Dashboard from './components/Dashboard';
 import './App.css';
 
 function App() {
-  
-const [currentPage, setCurrentPage] = useState("login");
+  const [currentPage, setCurrentPage] = useState("login");
+
+  const [user, setUser] = useState(() => {
+    const savedUser = sessionStorage.getItem("user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+
+  const handleLogin = (userData) => {
+    sessionStorage.setItem("token", userData.token);
+
+    const loggedInUser = {
+      id: userData.id,
+      username: userData.username,
+      email: userData.email
+    };
+
+    sessionStorage.setItem(
+      "user",
+      JSON.stringify(loggedInUser)
+    );
+
+    setUser(loggedInUser);
+    setCurrentPage("dashboard");
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+
+    setUser(null);
+    setCurrentPage("login");
+  };
+
+  if (user && sessionStorage.getItem("token")) {
+    return <Dashboard onLogout={handleLogout} />;
+  }
+
+  if (currentPage === "registration") {
+    return (
+      <Registration
+        onSwitch={() => setCurrentPage("login")}
+      />
+    );
+  }
+
   return (
-      <>
-      {currentPage === "login" && (
-        <Login
-          onSwitch={() => setCurrentPage("registration")}
-          onLogin={() => setCurrentPage("dashboard")}
-        />
-      )}
-
-      {currentPage === "registration" && (
-        <Registration
-          onSwitch={() => setCurrentPage("login")}
-        />
-      )}
-
-      {currentPage === "dashboard" && (
-        <Dashboard
-          onLogout={() => setCurrentPage("login")}
-        />
-      )}
-
-    </>
-  )
+    <Login
+      onSwitch={() => setCurrentPage("registration")}
+      onLogin={handleLogin}
+    />
+  );
 }
 
-export default App
+export default App;
