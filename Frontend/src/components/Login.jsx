@@ -73,7 +73,10 @@ function Login({ onSwitch, onLogin }) {
 
       if (response.data.success) {
         // Send authenticated user data to App.jsx
-        onLogin(response.data.data);
+        onLogin({
+  ...response.data.data,
+  token: response.data.token
+});
       }
 
     } catch (error) {

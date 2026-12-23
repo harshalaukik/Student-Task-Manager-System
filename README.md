@@ -1848,3 +1848,107 @@ This phase helped me move from basic CRUD operations to authentication and backe
 The application can now register users, securely store their passwords, authenticate users through login, generate JWT tokens, and protect task API routes using authentication middleware.
 
 The next step is to connect authenticated users with their tasks and ensure that each user can access and manage only their own data.
+
+# Day 27 – Associate Tasks with Users
+
+## Task Title
+Associate Tasks with Users
+
+## Overview
+In this task, I implemented a relationship between users and tasks in the backend. Previously, tasks were stored without being associated with a particular user. Now, each task is linked to the user who created it.
+
+This ensures that users can only access and manage their own tasks.
+
+## Concepts Learned
+
+- **Data Relationships:** Understanding how different collections are connected in MongoDB.
+- **MongoDB Referencing:** Using ObjectId to reference documents from another collection.
+- **Mongoose Schema:** Adding a `userId` field to the Task model.
+- **Filtering Data:** Using queries to retrieve tasks belonging to a specific user.
+- **Data Isolation:** Ensuring one user cannot access another user's tasks.
+- **JWT Authentication:** Getting the authenticated user's ID from the verified token.
+
+## Implementation
+
+### 1. Updated Task Model
+- Added a `userId` field to the Task schema.
+- Used `mongoose.Schema.Types.ObjectId` to reference the User model.
+- Made the `userId` field required.
+
+### 2. Associate Tasks with Users
+- When a user creates a task, their ID is stored in the task document.
+- The user ID is obtained from the authenticated user's information.
+
+### 3. Filter Tasks by User
+- Updated the GET tasks API to retrieve only tasks belonging to the logged-in user.
+- Used `userId` in MongoDB queries to filter the results.
+
+### 4. Secure Task Operations
+- Ensured that users can only update or delete their own tasks.
+- Used both the task ID and authenticated user's ID when performing update and delete operations.
+
+## What I Learned
+
+- How to establish relationships between MongoDB collections.
+- How referencing works using ObjectId.
+- How to connect users with their tasks.
+- How to filter database records using multiple conditions.
+- Why user-specific data isolation is important.
+- How JWT authentication helps identify the logged-in user.
+
+## Conclusion
+By completing this task, I learned how to associate database records with individual users. My Student Task Manager application now supports user-specific task management, ensuring that each user can access and manage only their own tasks.
+# Day 28 – Frontend Authentication Integration
+
+## Task Title
+Frontend Authentication Integration
+
+## Overview
+In this task, I connected the React frontend with the backend authentication APIs. Previously, login and registration were handled on the frontend. Now, users can register and log in using the backend.
+
+After successful login, the backend generates a JWT token, which is stored in the frontend and used to authenticate API requests.
+
+I also implemented protected dashboard access so that only authenticated users can access the dashboard.
+
+## Concepts Learned
+
+- **Axios:** Making HTTP requests from React to the backend.
+- **Token Storage:** Storing the JWT token after successful login.
+- **JWT Authentication:** Understanding how tokens are used to verify users.
+- **Authorization Headers:** Sending tokens with API requests.
+- **React State Management:** Managing login and authentication states.
+- **Protected Routes:** Preventing unauthenticated users from accessing protected pages.
+- **Authentication Flow:** Connecting frontend login and registration with backend APIs.
+
+## Implementation
+
+### 1. Login Integration
+- Connected the login form with the backend login API.
+- Sent user email and password using Axios.
+- Received the JWT token after successful authentication.
+- Stored the token in browser storage.
+- Redirected the user to the dashboard after successful login.
+
+### 2. Registration Integration
+- Connected the registration form with the backend registration API.
+- Sent username, email, and password to the backend.
+- Handled successful registration and error responses.
+
+### 3. Token Storage
+- Stored the JWT token after successful login.
+- Used the stored token for authenticated API requests.
+- Removed the token during logout.
+
+### 4. Send Token with API Requests
+- Used the Authorization header to send the JWT token.
+- Followed the Bearer token format.
+- Connected authenticated frontend requests with backend APIs.
+
+### 5. Protect Dashboard Access
+- Checked authentication before displaying the dashboard.
+- Prevented users without a valid login session from accessing protected content.
+- Redirected unauthenticated users to the login page.
+
+### 6. Logout Functionality
+- Removed the stored authentication token.
+- Cleared the authenticated frontend state

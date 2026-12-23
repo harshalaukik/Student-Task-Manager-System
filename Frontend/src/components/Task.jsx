@@ -1,90 +1,115 @@
+
 import { useState, useEffect } from "react";
 import TaskModal from "./TaskModal";
-import axios from "axios";
+import axiosInstance from "../api/axiosInstance";
 
 function Task() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [tasks, setTasks] = useState([]);
+  const [errorMessage, setErrorMessage] = useState("");
 
+  // Fetch tasks from backend
   const fetchTasks = async () => {
     try {
-      const response = await axios.get("http://localhost:5000/tasks");
+      const response = await axiosInstance.get("/tasks");
 
       if (response.data.success) {
         setTasks(response.data.data);
       }
     } catch (error) {
-      console.error("Error fetching task",
-        error.response?.data?.message || error.message
-      );
-    };
+  console.error(
+    "Error fetching tasks:",
+    error.response?.data?.message || error.message
+  );
+
+  setErrorMessage(
+    error.response?.data?.message || "Unable to fetch tasks"
+  );
+}
   };
 
   useEffect(() => {
     fetchTasks();
   }, []);
 
+  // Add new task
   const addTask = async (newTask) => {
-  try {
-    setIsLoading(true);
+    try {
+      setIsLoading(true);
 
-    const response = await axios.post(
-      "http://localhost:5000/tasks",
-      newTask
-    );
+      const response = await axiosInstance.post(
+        "/tasks",
+        newTask
+      );
 
-    if (response.data.success) {
-      setTasks((prevTasks) => [
-        ...prevTasks,
-        response.data.data
-      ]);
+      if (response.data.success) {
+        setTasks((prevTasks) => [
+          ...prevTasks,
+          response.data.data
+        ]);
 
-      setIsModalOpen(false);
+        setIsModalOpen(false);
+      }
+
+    } catch (error) {
+      console.error(
+        "Error creating task:",
+        error.response?.data?.message || error.message
+      );
+    } finally {
+      setIsLoading(false);
     }
-
-  } catch (error) {
-    console.error(
-      "Error creating task:",
-      error.response?.data?.message || error.message
-    );
-  } finally {
-    setIsLoading(false);
-  }
-};
-
-
-const deleteTask = async (id) => {
-try{
-  const response = await axios.delete(`http://localhost:5000/tasks/${id}`);
-
-  if(response.data.success){
-    setTasks((prevTasks)=>
-      prevTasks.filter((task)=>task._id !== id)
-    );
   };
 
-}catch(error){
-console.error("Failed to Delete",error.response?.data?.message || error.message);
-}
+  // Delete task
+  const deleteTask = async (id) => {
+    try {
+      const response = await axiosInstance.delete(
+        `/tasks/${id}`
+      );
 
-};
+      if (response.data.success) {
+        setTasks((prevTasks) =>
+          prevTasks.filter((task) => task._id !== id)
+        );
+      }
 
+    } catch (error) {
+      console.error(
+        "Failed to delete task:",
+        error.response?.data?.message || error.message
+      );
+    }
+  };
 
-const handleStatusChange = async(taskId,newStatus)=>{
-try{
-const response = await axios.patch(`http://localhost:5000/tasks/${taskId}`,{
-  status:newStatus
-});
+  // Update task status
+  const handleStatusChange = async (taskId, newStatus) => {
+    try {
+      const response = await axiosInstance.patch(
+        `/tasks/${taskId}`,
+        {
+          status: newStatus
+        }
+      );
 
-if(response.data.success){
-  setTasks((prevTasks)=>prevTasks.map((task)=>task._id===taskId ? response.data.data : task))
-};
+      if (response.data.success) {
+        setTasks((prevTasks) =>
+          prevTasks.map((task) =>
+            task._id === taskId
+              ? response.data.data
+              : task
+          )
+        );
+      }
 
-}catch(error){
-console.error("Error updating task:",error.response?.data?.message||error.message);
-}
-};
+    } catch (error) {
+      console.error(
+        "Error updating task:",
+        error.response?.data?.message || error.message
+      );
+    }
+  };
 
   return (
     <>
@@ -119,7 +144,10 @@ console.error("Error updating task:",error.response?.data?.message||error.messag
                     className="status-option"
                     value={task.status}
                     onChange={(event) =>
-                      handleStatusChange(task._id, event.target.value)
+                      handleStatusChange(
+                        task._id,
+                        event.target.value
+                      )
                     }
                   >
                     <option value="Pending">Pending</option>
@@ -141,13 +169,13 @@ console.error("Error updating task:",error.response?.data?.message||error.messag
         </div>
       </section>
 
-   {isModalOpen && (
-  <TaskModal
-    onClose={() => setIsModalOpen(false)}
-    onAddTask={addTask}
-    isLoading={isLoading}
-  />
-)}
+      {isModalOpen && (
+        <TaskModal
+          onClose={() => setIsModalOpen(false)}
+          onAddTask={addTask}
+          isLoading={isLoading}
+        />
+      )}
     </>
   );
 }

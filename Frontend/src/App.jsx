@@ -13,22 +13,26 @@ function App() {
   });
 
   const handleLogin = (userData) => {
-    sessionStorage.setItem("token", userData.token);
+  
 
-    const loggedInUser = {
-      id: userData.id,
-      username: userData.username,
-      email: userData.email
-    };
+  if (!userData.token) {
+    console.error("JWT token is missing from login response");
+    return;
+  }
 
-    sessionStorage.setItem(
-      "user",
-      JSON.stringify(loggedInUser)
-    );
+  sessionStorage.setItem("token", userData.token);
 
-    setUser(loggedInUser);
-    setCurrentPage("dashboard");
+  const loggedInUser = {
+    id: userData.id,
+    username: userData.username,
+    email: userData.email
   };
+
+  sessionStorage.setItem("user", JSON.stringify(loggedInUser));
+
+  setUser(loggedInUser);
+  setCurrentPage("dashboard");
+};
 
   const handleLogout = () => {
     sessionStorage.removeItem("token");

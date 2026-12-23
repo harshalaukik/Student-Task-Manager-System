@@ -44,74 +44,76 @@ const getTasks= async(req,res)=>{
 
 };
 
-const updateTask =  async (req,res)=>{
-    
-    try{
-const {id} =req.params;
-const updatedTask = await Task.findOneAndUpdate({
-id,
-userId: req.user.id
-},
+const updateTask = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-req.body,
-{
-     returnDocument: "after",
-    runValidators:true
-}
-
-) ;
-if(!updatedTask){
-    return res.status(404).json({
-        success:false,
-        message: "Task Not Found"
-    })
-};
-
-res.status(200).json({
-    success:true,
-    message:"Task update successfully",
-    data: updatedTask
-});
-    
-}catch(error){
-    res.status(500).json({
-        success:false,
-        message: error.message
-    });
-}
-};
-
-const deleteTask = async (req,res)=>{
-try{
-     const {id} = req.params;
-     const deletedTask = await Task.findOneAndDelete({
-        id,
+    const updatedTask = await Task.findOneAndUpdate(
+      {
+        _id: id,
         userId: req.user.id
+      },
+      req.body,
+      {
+        returnDocument: "after",
+        runValidators: true
+      }
+    );
 
+    if (!updatedTask) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found"
+      });
+    }
 
-     } );
+    return res.status(200).json({
+      success: true,
+      message: "Task updated successfully",
+      data: updatedTask
+    });
 
-     if(!deletedTask){
-        res.status(404).json({
-            success:false,
-            message: "Task Not Found"
+  } catch (error) {
+    console.error("Update task error:", error);
 
-        })
-     }
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
 
-     res.status(200).json({
-        success:true,
-        message: "Task deleted successfully",
-        data: deleteTask
-     })
+const deleteTask = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-}catch(error){
-    res.status(500).json({
-       success:false,
-        message: error.message
-    })
-}
-}
+    const deletedTask = await Task.findOneAndDelete({
+      _id: id,
+      userId: req.user.id
+    });
+
+    if (!deletedTask) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Task deleted successfully",
+      data: deletedTask
+    });
+
+  } catch (error) {
+    console.error("Delete task error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
 
 module.exports = {
   createTask,

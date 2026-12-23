@@ -1,17 +1,21 @@
 
 import { useState } from "react";
+import axios from "axios";
 
 function Registration({ onSwitch }) {
-
   const [formData, setFormData] = useState({
-    name: "",
+    username: "",
     email: "",
     password: "",
     confirmPassword: ""
   });
 
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
+  // Handle input changes
   function handleChange(event) {
     const { name, value } = event.target;
 
@@ -24,33 +28,33 @@ function Registration({ onSwitch }) {
       ...errors,
       [name]: ""
     });
+
+    setServerError("");
+    setSuccessMessage("");
   }
 
+  // Validate form
   function validateForm() {
     let newErrors = {};
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    // Name validation
-    if (!formData.name.trim()) {
-      newErrors.name = "Name is required";
+    if (!formData.username.trim()) {
+      newErrors.username = "Username is required";
     }
 
-    // Email validation
     if (!formData.email.trim()) {
       newErrors.email = "Email is required";
-    } else if (!emailPattern.test(formData.email)) {
+    } else if (!emailPattern.test(formData.email.trim())) {
       newErrors.email = "Enter a valid email address";
     }
 
-    // Password validation
     if (!formData.password) {
       newErrors.password = "Password is required";
     } else if (formData.password.length < 6) {
       newErrors.password = "Password must be at least 6 characters";
     }
 
-    // Confirm password validation
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = "Please confirm your password";
     } else if (formData.password !== formData.confirmPassword) {
@@ -62,11 +66,45 @@ function Registration({ onSwitch }) {
     return Object.keys(newErrors).length === 0;
   }
 
-  function handleSubmit(event) {
+  // Register user with backend
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    if (validateForm()) {
-      console.log("Registration successful", formData);
+    if (!validateForm()) return;
+
+    try {
+      setIsLoading(true);
+      setServerError("");
+      setSuccessMessage("");
+
+      const response = await axios.post(
+        "http://localhost:5000/auth/register",
+        {
+          username: formData.username.trim(),
+          email: formData.email.trim(),
+          password: formData.password
+        }
+      );
+
+      if (response.data.success) {
+        setSuccessMessage("Registration successful! Please login.");
+
+        // Clear registration form
+        setFormData({
+          username: "",
+          email: "",
+          password: "",
+          confirmPassword: ""
+        });
+      }
+
+    } catch (error) {
+      setServerError(
+        error.response?.data?.message ||
+        "Registration failed. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -81,19 +119,18 @@ function Registration({ onSwitch }) {
           noValidate
           onSubmit={handleSubmit}
         >
-
           <h1>Create Your Account</h1>
 
-          <label htmlFor="registration-name">Full Name:</label>
+          <label htmlFor="registration-username">Username:</label>
           <input
             type="text"
-            id="registration-name"
-            name="name"
-            placeholder="Enter Name"
-            value={formData.name}
+            id="registration-username"
+            name="username"
+            placeholder="Enter Username"
+            value={formData.username}
             onChange={handleChange}
           />
-          <span className="error">{errors.name}</span>
+          <span className="error">{errors.username}</span>
 
           <label htmlFor="registration-email">Email:</label>
           <input
@@ -128,7 +165,18 @@ function Registration({ onSwitch }) {
           />
           <span className="error">{errors.confirmPassword}</span>
 
-          <input type="submit" className="btn" value="Register" />
+          <span className="error">{serverError}</span>
+
+          {successMessage && (
+            <p>{successMessage}</p>
+          )}
+
+          <input
+            type="submit"
+            className="btn"
+            value={isLoading ? "Registering..." : "Register"}
+            disabled={isLoading}
+          />
 
           <p>
             Have an account?
@@ -136,6 +184,7 @@ function Registration({ onSwitch }) {
               type="button"
               className="link-button"
               onClick={onSwitch}
+              disabled={isLoading}
             >
               Login
             </button>
