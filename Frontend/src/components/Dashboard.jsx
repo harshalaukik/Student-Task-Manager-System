@@ -1,10 +1,33 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Task from "./Task";
 import Stats from "./Stats";
 import { LayoutDashboard, ListTodo, LogOut } from "lucide-react";
+import axiosInstance from "../api/axiosInstance";
+
+
 
 function Dashboard({ onLogout }) {
+
+  const [tasks, setTasks] = useState([]);
+
+useEffect(() => {
+  const fetchTasks = async () => {
+    try {
+      const response = await axiosInstance.get("/tasks");
+
+      if (response.data.success) {
+        setTasks(response.data.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch tasks:", error);
+    }
+  };
+
+  fetchTasks();
+}, []);
   const [dashboardPage, setDashboardPage] = useState("stats");
+
+  
   
 const taskSwitch = ()=>{
 setDashboardPage("task");

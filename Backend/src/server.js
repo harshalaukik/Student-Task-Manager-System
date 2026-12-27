@@ -3,8 +3,15 @@ const taskRouter = require("./routes/taskRoutes");
 
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
+const dns = require("dns");
 const cors = require("cors");
 const authRoutes = require("./routes/authRoutes");
+
+dns.setServers([
+
+    "1.1.1.1",
+    "8.8.8.8"
+]);
 
 dotenv.config();
 

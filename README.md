@@ -1952,3 +1952,168 @@ I also implemented protected dashboard access so that only authenticated users c
 ### 6. Logout Functionality
 - Removed the stored authentication token.
 - Cleared the authenticated frontend state
+
+# Day 29 – Protected Routes (Frontend + Backend)
+
+## Task Title
+Protected Routes (Frontend + Backend)
+
+## Overview
+In this task, I implemented route protection in both the frontend and backend of my Student Task Manager application.
+
+The main goal was to prevent users who are not logged in from accessing the dashboard or protected task APIs.
+
+I used JWT authentication to verify users and conditional rendering in React to control which pages users can access.
+
+## Concepts Learned
+
+- **Route Guarding:** Restricting access to certain pages based on authentication.
+- **Conditional Rendering:** Displaying components based on conditions.
+- **JWT Verification:** Checking whether a token is valid.
+- **Authentication Middleware:** Verifying tokens before allowing API requests.
+- **Token Expiry:** Understanding what happens when a JWT token expires.
+- **Frontend and Backend Security:** Protecting both UI pages and API endpoints.
+
+## Implementation
+
+### 1. Protect Dashboard Access
+- Checked whether an authentication token exists.
+- Allowed authenticated users to access the dashboard.
+- Redirected unauthenticated users to the login page.
+- Used conditional rendering to control dashboard visibility.
+
+### 2. Backend Route Protection
+- Used JWT authentication middleware.
+- Extracted the token from the Authorization header.
+- Verified the token using the JWT secret.
+- Allowed the request to continue only if the token was valid.
+- Returned an unauthorized response if authentication failed.
+
+### 3. Handle Token Expiry
+- Checked the token's validity during API requests.
+- Handled expired or invalid token responses.
+- Removed the invalid token from browser storage.
+- Redirected the user to the login page when the session expired.
+
+### 4. Secure Task APIs
+- Protected task-related backend routes.
+- Ensured that only authenticated users could create, read, update, and delete tasks.
+- Used the authenticated user's ID to maintain user-specific access.
+
+## What I Learned
+
+- Why protecting frontend pages alone is not enough.
+- How frontend route guarding works.
+- How JWT middleware protects backend APIs.
+- How to verify authentication tokens.
+- What happens when a JWT expires.
+- Why backend authorization is important for preventing unauthorized access.
+- How frontend and backend security work together.
+
+## Conclusion
+By completing this task, I learned how to protect both frontend pages and backend APIs. Now, unauthenticated users cannot access the dashboard or perform protected task operations. This made my application more secure.
+
+
+# Day 30 – Authentication System Integration
+
+## Task Title
+Authentication System Integration
+
+## Overview
+In this task, I finalized the complete authentication system of my Student Task Manager application.
+
+I connected registration, login, JWT authentication, protected routes, and user-specific task management into one complete flow.
+
+Now, users can register an account, log in, access their dashboard, manage their own tasks, and log out.
+
+I also implemented persistent login functionality so that users can remain logged in after refreshing the page, as long as their authentication token is valid.
+
+## Concepts Learned
+
+- **End-to-End Integration:** Connecting frontend and backend features into one working application.
+- **Authentication Flow:** Understanding the complete registration and login process.
+- **JWT:** Using tokens to authenticate users.
+- **Password Hashing:** Storing passwords securely using bcrypt.
+- **Persistent Login:** Maintaining authentication state after a page refresh.
+- **User-Specific Data:** Connecting tasks with individual users.
+- **Error Handling:** Handling invalid credentials, duplicate accounts, expired tokens, and API errors.
+- **Logout:** Ending the user's authenticated session.
+
+## Implementation
+
+### 1. Complete Registration Flow
+- Connected the registration form with the backend API.
+- Validated user details.
+- Checked for existing users.
+- Hashed passwords using bcrypt before saving them in MongoDB.
+- Stored registered user information in the database.
+
+### 2. Login Integration
+- Connected the login form with the backend login API.
+- Verified user credentials.
+- Compared the entered password with the hashed password using bcrypt.
+- Generated a JWT token after successful authentication.
+- Stored the received token in the frontend.
+
+### 3. Dashboard Access
+- Allowed users to access the dashboard after successful login.
+- Protected dashboard access using authentication checks.
+- Prevented unauthenticated users from accessing protected pages.
+
+### 4. User-Specific Task Management
+- Connected tasks with users using the `userId` field.
+- Stored the authenticated user's ID when creating a task.
+- Retrieved only tasks belonging to the logged-in user.
+- Restricted update and delete operations to the task owner.
+
+### 5. Persistent Login Session
+- Retrieved the stored token when the application loaded.
+- Used the token to maintain the authentication session.
+- Sent the token with protected API requests.
+- Handled invalid or expired tokens by ending the session and redirecting to login.
+
+### 6. Logout Functionality
+- Removed the authentication token from browser storage.
+- Cleared the frontend authentication state.
+- Redirected the user to the login page.
+- Prevented access to protected dashboard features after logout.
+
+### 7. Error Handling
+- Handled invalid email and password.
+- Handled duplicate registration attempts.
+- Handled missing or invalid authentication tokens.
+- Handled expired sessions and backend API errors.
+- Displayed appropriate error messages in the frontend.
+
+## Complete Authentication Flow
+
+1. User registers an account.
+2. Backend validates the information and hashes the password.
+3. User logs in with email and password.
+4. Backend verifies credentials and generates a JWT token.
+5. Frontend stores the token.
+6. User accesses the protected dashboard.
+7. Frontend sends the token with protected API requests.
+8. Backend verifies the token and identifies the user.
+9. User can manage only their own tasks.
+10. User logs out and the authentication token is removed.
+
+## What I Learned
+
+- How a complete authentication system works.
+- How React communicates with backend authentication APIs.
+- How password hashing protects user credentials.
+- How JWT is used for authentication.
+- How to maintain login sessions.
+- How to protect frontend pages and backend APIs.
+- How to establish relationships between users and tasks.
+- How to implement user-specific CRUD operations.
+- How to handle authentication errors.
+- How different parts of a MERN stack application work together.
+
+## Conclusion
+By completing this task, I finalized the authentication system of my Student Task Manager application.
+
+I learned how to connect frontend authentication, backend APIs, MongoDB, bcrypt, and JWT into one complete system.
+
+The application now supports user registration, login, protected dashboard access, persistent sessions, user-specific task management, and logout functionality.

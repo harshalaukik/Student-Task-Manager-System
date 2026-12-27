@@ -42,9 +42,12 @@ function App() {
     setCurrentPage("login");
   };
 
-  if (user && sessionStorage.getItem("token")) {
-    return <Dashboard onLogout={handleLogout} />;
-  }
+ const isAuthenticated =
+  Boolean(user) && Boolean(sessionStorage.getItem("token"));
+
+if (isAuthenticated) {
+  return <Dashboard onLogout={handleLogout} />;
+}
 
   if (currentPage === "registration") {
     return (
