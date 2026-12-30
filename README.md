@@ -2117,3 +2117,498 @@ By completing this task, I finalized the authentication system of my Student Tas
 I learned how to connect frontend authentication, backend APIs, MongoDB, bcrypt, and JWT into one complete system.
 
 The application now supports user registration, login, protected dashboard access, persistent sessions, user-specific task management, and logout functionality.
+
+
+## Day 31 – Project Planning: Student Task Manager (Production Upgrade)
+
+### Overview
+The goal of this task was to plan the production upgrade of the existing Student Task Manager System. Before implementing new features, I reviewed the overall system structure and planned the features, API endpoints, database schemas, and application architecture.
+
+### 1. Features List
+
+**Authentication**
+- User registration
+- User login using JWT authentication
+- Password hashing using bcrypt
+- Protected routes
+- Logout functionality
+- Persistent login session
+
+**User Management**
+- View user profile
+- Update user profile
+- Delete user account
+
+**Task Management**
+- Create new tasks
+- View all personal tasks
+- View individual task details
+- Update task information
+- Delete tasks
+- Change task status (Pending / Completed)
+
+**Dashboard**
+- Display total tasks
+- Display completed tasks
+- Display pending tasks
+
+**Security and Validation**
+- JWT-based authentication
+- User-specific task access
+- Input validation
+- Proper error handling
+- Password protection
+
+**Future Features**
+- Task priority (Low, Medium, High)
+- Task due dates
+- Search and filter tasks
+- Pagination
+- Forgot and reset password
+
+### 2. API Endpoint Planning
+
+All API endpoints will use the `/api` prefix.
+
+#### Authentication APIs
+
+Base URL: `/api/auth`
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/register` | Register a new user | Public |
+| POST | `/login` | Authenticate user and generate JWT | Public |
+| GET | `/me` | Get logged-in user details | Protected |
+| POST | `/logout` | Logout user | Protected |
+
+#### User APIs
+
+Base URL: `/api/users`
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/me` | Get user profile | Protected |
+| PATCH | `/me` | Update user profile | Protected |
+| DELETE | `/me` | Delete user account | Protected |
+
+#### Task APIs
+
+Base URL: `/api/tasks`
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/` | Create a task | Protected |
+| GET | `/` | Get logged-in user's tasks | Protected |
+| GET | `/:id` | Get a specific task | Protected |
+| PATCH | `/:id` | Update a task | Protected |
+| DELETE | `/:id` | Delete a task | Protected |
+
+#### Dashboard APIs
+
+Base URL: `/api/dashboard`
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| GET | `/stats` | Get total, pending and completed task counts | Protected |
+
+### 3. Database Schema Planning
+
+The application will use MongoDB with two main collections.
+
+#### Users Collection
+
+| Field | Data Type | Description |
+|---|---|---|
+| _id | ObjectId | Unique user ID |
+| username | String | User's username |
+| email | String | Unique email address |
+| password | String | Hashed password |
+| createdAt | Date | Account creation date |
+| updatedAt | Date | Last update date |
+
+#### Tasks Collection
+
+| Field | Data Type | Description |
+|---|---|---|
+| _id | ObjectId | Unique task ID |
+| title | String | Task title |
+| description | String | Task description |
+| status | String | Pending or Completed |
+| userId | ObjectId | Reference to the Users collection |
+| dueDate | Date | Task deadline |
+| priority | String | Low, Medium or High |
+| createdAt | Date | Task creation date |
+| updatedAt | Date | Last update date |
+
+**Database Relationship**
+
+One user can have multiple tasks. Each task belongs to one user through the `userId` field.
+
+This relationship helps maintain user-specific task data and prevents users from accessing tasks belonging to other users.
+
+### 4. System Architecture
+
+The application follows a layered architecture.
+
+```text
+                 STUDENT
+                    |
+                    v
+              REACT FRONTEND
+                    |
+                    | HTTP Requests (Axios)
+                    v
+              EXPRESS SERVER
+                    |
+                    v
+             JWT AUTH MIDDLEWARE
+                    |
+                    v
+                API ROUTES
+                    |
+                    v
+                CONTROLLERS
+                    |
+                    v
+              MONGOOSE MODELS
+                    |
+                    v
+                 MONGODB
+```
+
+**Architecture Components**
+
+- **React Frontend:** Handles the user interface, forms, dashboard and task interactions.
+- **Axios:** Sends HTTP requests from the frontend to the backend.
+- **Express Server:** Handles incoming API requests and routes them to the appropriate endpoints.
+- **JWT Middleware:** Verifies authentication tokens and identifies logged-in users.
+- **Routes:** Define API endpoints and connect them to controllers.
+- **Controllers:** Handle application logic, validation, database operations and API responses.
+- **Mongoose Models:** Define database schemas and interact with MongoDB.
+- **MongoDB:** Stores user and task information.
+
+### 5. Request Flow
+
+When a logged-in user creates a task:
+
+1. The user enters task details in the React frontend.
+2. Axios sends a POST request to the backend with the task data.
+3. JWT middleware verifies the authentication token.
+4. The controller validates the incoming data.
+5. The controller associates the task with the authenticated user's ID.
+6. Mongoose saves the task in MongoDB.
+7. The backend sends a response to the frontend.
+8. React updates the task list.
+
+### 6. Concepts Learned
+
+- Basic system design and application architecture.
+- Breaking an application into separate functional modules.
+- Planning REST API endpoints.
+- Designing MongoDB collections and relationships.
+- Understanding one-to-many relationships.
+- Separating routes, controllers and models.
+- Understanding authentication and authorization in the overall system.
+- Planning features before starting implementation.
+
+### Conclusion
+
+This planning phase helped me understand how to organize the Student Task Manager System for a production-oriented upgrade. It also provided a clear structure for future development by defining the application's features, API endpoints, database design and request flow before implementation begins.
+
+# Days 32–34: Backend Refactoring, Advanced Task Features & Pagination
+
+## Project: Student Task Manager System
+
+### Overview
+
+## Day 32 – Backend Refactoring (Clean Architecture)
+
+### Objective
+Refactor the existing backend into a clean and organized folder structure by separating different responsibilities.
+
+### Concepts Learned
+- MVC (Model-View-Controller) Pattern
+- Code Modularization
+- Separation of Concerns
+- Routes and Controllers
+- Middleware
+- Code Maintainability
+
+### Implementation
+
+I reorganized the backend code to make it easier to understand, manage, and extend.
+
+Instead of keeping routes, database operations, and request-handling logic together, I separated them into different files and folders.
+
+### Folder Structure
+
+```text
+Backend/
+│
+├── src/
+│   ├── config/
+│   │   └── db.js
+│   │
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   └── taskController.js
+│   │
+│   ├── middleware/
+│   │   └── authMiddleware.js
+│   │
+│   ├── models/
+│   │   ├── User.js
+│   │   └── Task.js
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   └── taskRoutes.js
+│   │
+│   └── server.js
+│
+├── .env
+├── .gitignore
+└── package.json
+```
+
+### What I Implemented
+
+- Separated API routes from controller logic.
+- Kept database schemas inside the models folder.
+- Moved authentication-related middleware into a separate folder.
+- Organized authentication and task-related functionality into different route and controller files.
+- Kept database connection configuration separate from the main server file.
+
+### Approach
+
+I followed the MVC pattern to give each part of the backend a specific responsibility.
+
+- **Models:** Handle database schemas and data structure.
+- **Controllers:** Handle request processing and application logic.
+- **Routes:** Define API endpoints and connect them to controllers.
+- **Middleware:** Handle common operations such as authentication and token verification.
+
+### Learning Outcome
+
+I understood how a well-organized backend makes a project easier to maintain, debug, and scale. I also learned why separating responsibilities is important when working on larger applications.
+
+---
+
+## Day 33 – Advanced Task Features
+
+### Objective
+Enhance task functionality by implementing filtering, sorting, and searching using query parameters.
+
+### Concepts Learned
+
+- Query Parameters
+- MongoDB Query Filtering
+- Sorting Logic
+- Search Functionality
+- Mongoose Queries
+- Dynamic API Responses
+
+### Implementation
+
+I improved the task listing API to allow users to retrieve tasks based on different conditions instead of always fetching every task.
+
+### Features Implemented
+
+**1. Filter Tasks by Status**
+
+Added the ability to filter tasks based on their status.
+
+Examples:
+
+```http
+GET /tasks?status=Pending
+GET /tasks?status=Completed
+```
+
+This allows users to view only pending or completed tasks.
+
+**2. Sort Tasks by Date**
+
+Implemented sorting functionality to display tasks according to their creation date.
+
+Examples:
+
+```http
+GET /tasks?sort=asc
+GET /tasks?sort=desc
+```
+
+- `asc`: Oldest tasks first.
+- `desc`: Newest tasks first.
+
+**3. Search Tasks by Title**
+
+Added search functionality to find tasks using their titles.
+
+Example:
+
+```http
+GET /tasks?search=assignment
+```
+
+This helps users quickly find specific tasks without manually going through the entire task list.
+
+### Approach
+
+I used Express query parameters to receive filtering, sorting, and searching conditions from the frontend.
+
+These parameters were used to build MongoDB queries with Mongoose.
+
+I also combined the conditions so users could filter, sort, and search tasks together.
+
+Example:
+
+```http
+GET /tasks?status=Pending&sort=desc&search=assignment
+```
+
+### Learning Outcome
+
+I learned how query parameters work in Express and how to use Mongoose queries to retrieve specific data from MongoDB.
+
+I also understood how multiple conditions can be combined to create more flexible APIs.
+
+---
+
+## Day 34 – Pagination Implementation
+
+### Objective
+
+Implement pagination in the task listing API to handle large amounts of task data efficiently.
+
+### Concepts Learned
+
+- Pagination Logic
+- Query Parameters
+- Limit and Skip
+- Mongoose `skip()` and `limit()`
+- Page Navigation
+- API Response Structure
+
+### Implementation
+
+Previously, the task listing API returned all tasks at once. This could become inefficient when the database contains a large number of records.
+
+To improve this, I implemented pagination so that tasks are returned in smaller groups.
+
+### Features Implemented
+
+**1. Page Number**
+
+Users can specify which page of tasks they want to retrieve.
+
+Example:
+
+```http
+GET /tasks?page=1
+GET /tasks?page=2
+```
+
+**2. Limit Results Per Page**
+
+Added a limit parameter to control how many tasks are returned on each page.
+
+Example:
+
+```http
+GET /tasks?page=1&limit=10
+```
+
+This returns a maximum of 10 tasks per page.
+
+**3. Page Navigation**
+
+Implemented pagination using Mongoose's `skip()` and `limit()` methods.
+
+The pagination calculation works as follows:
+
+```javascript
+const skip = (page - 1) * limit;
+
+const tasks = await Task.find()
+  .skip(skip)
+  .limit(limit);
+```
+
+For example:
+
+- Page 1 skips 0 tasks.
+- Page 2 skips the first 10 tasks.
+- Page 3 skips the first 20 tasks.
+
+**4. Pagination Response**
+
+Structured the API response to include pagination information along with the task data.
+
+Example response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "tasks": [],
+    "currentPage": 1,
+    "totalPages": 5,
+    "totalTasks": 50,
+    "limit": 10
+  }
+}
+```
+
+This information helps the frontend understand how many pages are available and which page is currently displayed.
+
+### Approach
+
+I used query parameters to receive the requested page number and limit from the frontend.
+
+Then I calculated the number of records to skip and used Mongoose's `skip()` and `limit()` methods to retrieve only the required tasks.
+
+I also used the total task count to calculate the total number of available pages.
+
+### Learning Outcome
+
+I learned how pagination works and why it is important when handling large datasets.
+
+I also understood how to structure API responses so that the frontend can implement page navigation easily.
+
+---
+
+## Technologies Used
+
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JavaScript
+- JWT Authentication
+- Postman
+
+---
+
+## Overall Learning Outcomes (Days 32–34)
+
+After completing these tasks, I improved my understanding of backend development and API design.
+
+Key things I learned:
+
+- How to organize a backend using a clean folder structure.
+- How MVC helps separate different responsibilities.
+- How to write reusable and maintainable code.
+- How to use query parameters for filtering and searching.
+- How to implement sorting using MongoDB and Mongoose.
+- How pagination works using `skip()` and `limit()`.
+- How to return structured API responses.
+- How to handle larger datasets more efficiently.
+
+## Conclusion
+
+Improved the structure and functionality of my Student Task Manager System.
+
+I moved from a basic backend implementation towards a more organized and feature-rich backend. The project now has a better foundation for adding more advanced features in the future.
+
+This experience also helped me understand how real-world backend applications organize code, process queries, and handle larger amounts of data.

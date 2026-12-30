@@ -25,24 +25,118 @@ try{
 
 };
 
-const getTasks= async(req,res)=>{
-    try{
-        const tasks = await Task.find({
-            userId: req.user.id
-        });
-        res.status(200).json({
-            success: true,
-            data: tasks,
-            message: "Data Fetched Successfully"
-        })
-    }catch(error){
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+
+
+const getTasks = async (req, res) => {
+  try {
+    // 1. Read query parameters
+    const {
+      status,
+      sort,
+      search,
+      page = 1,
+      limit = 5
+    } = req.query;
+
+    // 2. Convert query values into numbers
+    const currentPage = Number(page);
+    const perPage = Number(limit);
+
+    // 3. Validate pagination values
+    if (
+      !Number.isInteger(currentPage) ||
+      !Number.isInteger(perPage) ||
+      currentPage < 1 ||
+      perPage < 1 ||
+      perPage > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Page must be positive and limit must be between 1 and 100"
+      });
+    }
+
+    // 4. Always get only logged-in user's tasks
+    const filter = {
+      userId: req.user.id
     };
 
+    // 5. Filter by status
+    if (status) {
+      if (!["Pending", "Completed"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid status. Use Pending or Completed."
+        });
+      }
+
+      filter.status = status;
+    }
+
+    // 6. Search by title
+    if (search) {
+      const escapedSearch = search.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&"
+      );
+
+      filter.title = {
+        $regex: escapedSearch,
+        $options: "i"
+      };
+    }
+
+    // 7. Sort by creation date
+    let sortOption = { createdAt: -1 };
+
+    if (sort === "oldest") {
+      sortOption = { createdAt: 1 };
+    } else if (sort && sort !== "latest") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid sort value. Use latest or oldest."
+      });
+    }
+
+    // 8. Calculate how many documents to skip
+    const skip = (currentPage - 1) * perPage;
+
+    // 9. Get total matching tasks
+    const totalTasks = await Task.countDocuments(filter);
+
+    // 10. Get only tasks for the requested page
+    const tasks = await Task.find(filter)
+      .sort(sortOption)
+      .skip(skip)
+      .limit(perPage);
+
+    // 11. Calculate total pages
+    const totalPages = Math.ceil(totalTasks / perPage);
+
+    // 12. Send response
+    return res.status(200).json({
+      success: true,
+      count: tasks.length,
+      pagination: {
+        currentPage,
+        limit: perPage,
+        totalTasks,
+        totalPages,
+        hasNextPage: currentPage < totalPages,
+        hasPreviousPage: currentPage > 1
+      },
+      data: tasks
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
 };
+
+
 
 const updateTask = async (req, res) => {
   try {

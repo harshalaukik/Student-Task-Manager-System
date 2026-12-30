@@ -602,6 +602,203 @@ input:focus {
 }
 
 
+/* ---------- Task filters ---------- */
+
+.task-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  background: var(--box);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.status-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  background: var(--input);
+  border-radius: 10px;
+}
+
+.filter-toggle {
+  padding: 9px 14px;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.filter-toggle.active {
+  color: var(--page);
+  background: var(--yellow);
+}
+
+/* Search input */
+
+.task-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 280px;
+  padding: 0 12px;
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.task-search span {
+  color: var(--muted);
+  font-size: 23px;
+}
+
+.task-search input {
+  height: 42px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.task-search input:focus {
+  border: none;
+}
+
+/* Sort dropdown */
+
+.sort-option {
+  padding: 11px 14px;
+  color: var(--text);
+  background: var(--input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.sort-option option {
+  color: white;
+  background: var(--box);
+}
+
+/* Task creation date */
+
+.task-created-at {
+  display: block;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  opacity: 0.55;
+}
+
+/* Status styles */
+
+.status-option.pending {
+  color: var(--yellow);
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.status-option.completed {
+  color: var(--green);
+  background: rgba(74, 222, 128, 0.15);
+  border-color: rgba(74, 222, 128, 0.4);
+}
+
+.task-message {
+  padding: 30px 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.task-error {
+  padding: 20px;
+  color: var(--red);
+  text-align: center;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px 10px;
+  margin-top: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.pagination button {
+  padding: 9px 18px;
+  color: var(--page);
+  background: var(--yellow);
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #f59e0b;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .pagination {
+    gap: 10px;
+  }
+
+  .pagination button {
+    padding: 8px 12px;
+  }
+}
+
+/* Responsive filters */
+
+@media (max-width: 700px) {
+  .task-filter-bar {
+    flex-wrap: wrap;
+  }
+
+  .status-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-toggle {
+    flex: 1;
+    padding: 9px 5px;
+  }
+
+  .task-search {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .sort-option {
+    width: 100%;
+  }
+}
+
+
 /* ---------- 7. Mobile and tablet ---------- */
 
 /* Tablet: sidebar moves to the top as a bar */
