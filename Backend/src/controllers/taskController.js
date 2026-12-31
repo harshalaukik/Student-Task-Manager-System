@@ -25,7 +25,38 @@ try{
 
 };
 
+const getTaskStats = async (req, res) => {
+  try {
+    const userId = req.user.id;
 
+    const total = await Task.countDocuments({ userId });
+
+    const completed = await Task.countDocuments({
+      userId,
+      status: "Completed"
+    });
+
+    const pending = await Task.countDocuments({
+      userId,
+      status: "Pending"
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        total,
+        completed,
+        pending
+      }
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch task statistics"
+    });
+  }
+};
 
 const getTasks = async (req, res) => {
   try {
@@ -211,7 +242,8 @@ const deleteTask = async (req, res) => {
 
 module.exports = {
   createTask,
+  getTaskStats,
   getTasks,
   updateTask,
-    deleteTask
+  deleteTask
 };

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import Login from "./components/Login";
-import Registration from './components/Registration';
-import Dashboard from './components/Dashboard';
+import Login from "./pages/Login";
+import Registration from './pages/Registration';
+import Dashboard from './pages/Dashboard';
 import './App.css';
 
 function App() {
@@ -46,7 +46,12 @@ function App() {
   Boolean(user) && Boolean(sessionStorage.getItem("token"));
 
 if (isAuthenticated) {
-  return <Dashboard onLogout={handleLogout} />;
+  return (
+    <Dashboard
+      user={user}
+      onLogout={handleLogout}
+    />
+  );
 }
 
   if (currentPage === "registration") {

@@ -1,44 +1,66 @@
+
+import { useState } from "react";
+
 function TaskModal({ onClose, onAddTask, isLoading }) {
-  function addTask(event) {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSubmit = (event) => {
     event.preventDefault();
 
-    const formData = new FormData(event.target);
-
-    const newTask = {
-      title: formData.get("title").trim(),
-      description: formData.get("description").trim()
-    };
-
-    if (newTask.title && newTask.description) {
-      onAddTask(newTask);
+    if (!title.trim()) {
+      setError("Task title is required");
+      return;
     }
-  }
+
+    setError("");
+
+    onAddTask({
+      title: title.trim(),
+      description: description.trim()
+    });
+  };
 
   return (
-    <section className="modal-overlay" id="modal-container">
+    <div className="modal-overlay">
+
       <div className="modal">
-        <h1>New Task</h1>
 
-        <form id="task-form" onSubmit={addTask}>
-          <label htmlFor="title">Title</label>
+        <h1>Add New Task</h1>
+
+        <form onSubmit={handleSubmit}>
+
+          <label htmlFor="task-title">
+            Task Title
+          </label>
+
           <input
+            id="task-title"
             type="text"
-            id="title"
-            name="title"
             placeholder="Enter task title"
-            required
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
           />
 
-          <label htmlFor="description">Description</label>
+          <label htmlFor="task-description">
+            Description
+          </label>
+
           <input
+            id="task-description"
             type="text"
-            id="description"
-            name="description"
             placeholder="Enter task description"
-            required
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
           />
+
+          {error && (
+            <p className="error">{error}</p>
+          )}
 
           <div className="modal-actions">
+
             <button
               type="button"
               className="cancel"
@@ -53,12 +75,15 @@ function TaskModal({ onClose, onAddTask, isLoading }) {
               className="save"
               disabled={isLoading}
             >
-              {isLoading ? "Saving..." : "Save"}
+              {isLoading ? "Saving..." : "Save Task"}
             </button>
+
           </div>
+
         </form>
+
       </div>
-    </section>
+    </div>
   );
 }
 
